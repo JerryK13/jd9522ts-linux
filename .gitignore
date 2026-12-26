@@ -1,0 +1,12 @@
+__pycache__/
+*.bin
+*.cmd
+*.dtb
+*.ko
+*.mod
+*.mod.c
+*.o
+*.tar.gz
+*.tar.gz.sha256
+Module.symvers
+modules.order

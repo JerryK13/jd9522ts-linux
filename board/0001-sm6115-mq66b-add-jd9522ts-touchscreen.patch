@@ -1,0 +1,31 @@
+Subject: [PATCH] SM6115: Describe the Jadard touchscreen on the Air X MQ66B
+
+The MQ66B has a Jadard JD9522TS on the already enabled SPI2 bus.
+Describe its wiring and panel association in the MQ66B board DTS.
+
+diff --git a/projects/ROCKNIX/devices/SM6115/linux/dts/qcom/sm6115-mangmi-air-x-mq66b.dts b/projects/ROCKNIX/devices/SM6115/linux/dts/qcom/sm6115-mangmi-air-x-mq66b.dts
+--- a/projects/ROCKNIX/devices/SM6115/linux/dts/qcom/sm6115-mangmi-air-x-mq66b.dts
++++ b/projects/ROCKNIX/devices/SM6115/linux/dts/qcom/sm6115-mangmi-air-x-mq66b.dts
+@@ -15,3 +15,22 @@
+ &panel {
+ 	compatible = "mangmi,bm5460bb1";
+ };
++
++&spi2 {
++	touchscreen@0 {
++		compatible = "jadard,jd9522ts";
++		reg = <0>;
++		spi-max-frequency = <6000000>;
++
++		interrupt-parent = <&tlmm>;
++		interrupts = <69 IRQ_TYPE_EDGE_FALLING>;
++		reset-gpios = <&tlmm 68 GPIO_ACTIVE_LOW>;
++
++		panel = <&panel>;
++		touchscreen-size-x = <1080>;
++		touchscreen-size-y = <1920>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&ts_irq_default>;
++	};
++};

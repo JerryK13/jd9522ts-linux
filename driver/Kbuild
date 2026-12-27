@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-only
+obj-m += jd9522ts.o
+jd9522ts-y := jd9522ts-spi.o jd9522ts-id.o jd9522ts-ram.o report.o

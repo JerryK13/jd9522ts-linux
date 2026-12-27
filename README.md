@@ -8,8 +8,9 @@ without writing to controller flash.
 
 ## Choose an installation path
 
-Both paths require ROCKNIX nightly `20261225` on an SD card. The
-release excludes `Jadard_firmware.bin`. Use a copy from the handheld's Android
+Both paths require the SM6115 build of
+[ROCKNIX nightly 20261225](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261225)
+on an SD card. The release excludes `Jadard_firmware.bin`. Use a copy from the handheld's Android
 installation. The installer configures RAM firmware loading and touch input.
 There is no separate configuration download.
 [Requirements](release/README.md#check-the-target-and-prepare-an-sd-card)

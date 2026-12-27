@@ -7,8 +7,9 @@ controller on the MQ66B model with the BM5460BB1 display panel.
 ## Check the target and prepare an SD card
 
 - **Handheld.** Use [OpenABL v1.4](https://github.com/OpenHandheldCollective/OpenABL/releases/tag/v1.4)
-  with MQ66B selected and an SD card running the ROCKNIX nightly dated
-  2026-12-25. The installer requires AArch64 Linux `7.3.5` and distribution
+  with MQ66B selected and an SD card running the SM6115 build of
+  [ROCKNIX nightly 20261225](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261225).
+  The installer requires AArch64 Linux `7.3.5` and distribution
   build `ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81`.
 - **Computer.** Use a shell with `sha256sum`, SSH and SCP clients, and root
   SSH access to ROCKNIX on the SD card.

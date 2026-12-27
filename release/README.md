@@ -2,19 +2,23 @@
 
 This guide installs ROCKNIX support for the Jadard JD9522TS touchscreen
 controller on the MQ66B model with the BM5460BB1 display panel.
-[Hardware test results](../README.md#test-status)
 
 ## Check the target and prepare an SD card
 
 - **Handheld.** Use [OpenABL v1.4](https://github.com/OpenHandheldCollective/OpenABL/releases/tag/v1.4)
-  with MQ66B selected and an SD card running the SM6115 build of
-  [ROCKNIX nightly 20261225](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261225).
-  The installer requires AArch64 Linux `7.3.5` and distribution
-  build `ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81`.
+  with MQ66B selected and an SD card running one of the pinned ROCKNIX SM6115
+  nightlies. All four use AArch64 Linux `7.3.5`. [Boot controls](https://github.com/OpenHandheldCollective/OpenABL/blob/v1.4/README.md#using-it)
 - **Computer.** Use a shell with `sha256sum`, SSH and SCP clients, and root
   SSH access to ROCKNIX on the SD card.
 
-Installation replaces the DTB on the SD card. Uninstall before updating ROCKNIX.
+| ROCKNIX SM6115 nightly | Distribution build ID |
+| --- | --- |
+| [20261225](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261225) | `ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81` |
+| [20261226](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261226) | `39580f60ab8815971d4cdc4d7b3c742fa5ab6cf7` |
+| [20261227](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261227) | `74962532e9c9a92e47e7fa1d27a01b6d2ec5bd3e` |
+| [20261230](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261230) | `434bb0281d03eecbca42fcb17e7d8da65f0d2fbe` |
+
+Installation replaces the DTB on the SD card. [Uninstall before updating ROCKNIX](#update-rocknix).
 Run commands on your computer unless the step says to run them on ROCKNIX.
 If you open a new shell, set any variables from earlier steps again.
 
@@ -25,21 +29,23 @@ Both paths use the same [firmware steps](#copy-the-firmware-from-android).
 
 ### Use the prebuilt release
 
-Download the driver package and checksum into the same directory. From that
-directory, run the commands below to verify and extract the package, then
-verify the extracted files. [Prebuilt driver package](https://github.com/JerryK13/jd9522ts-linux/releases/download/v0.1.0-rc1/jd9522ts-mq66b-20261225-v0.1.0-rc1.tar.gz)
-· [SHA-256 checksum](https://github.com/JerryK13/jd9522ts-linux/releases/download/v0.1.0-rc1/jd9522ts-mq66b-20261225-v0.1.0-rc1.tar.gz.sha256)
+Put the v0.1.0-rc2 package and its SHA-256 sidecar in the same directory.
+From that directory, verify and extract the package, then verify the extracted
+files.
 
 ```sh
-sha256sum -c jd9522ts-mq66b-20261225-v0.1.0-rc1.tar.gz.sha256 &&
-  tar -xzf jd9522ts-mq66b-20261225-v0.1.0-rc1.tar.gz &&
-  cd jd9522ts-mq66b-20261225-v0.1.0-rc1 &&
+sha256sum -c jd9522ts-mq66b-v0.1.0-rc2.tar.gz.sha256 &&
+  tar -xzf jd9522ts-mq66b-v0.1.0-rc2.tar.gz &&
+  cd jd9522ts-mq66b-v0.1.0-rc2 &&
   sha256sum -c SHA256SUMS &&
   package_dir="$PWD"
 ```
 
-If a check fails, download a fresh copy. Keep the extracted directory for
+If a check fails, obtain a fresh copy. Keep the extracted directory for
 installation and rollback.
+
+The published v0.1.0-rc1 installer supports only nightly `20261225`.
+[v0.1.0-rc1 release](https://github.com/JerryK13/jd9522ts-linux/releases/tag/v0.1.0-rc1)
 
 ## Copy the firmware from Android
 
@@ -56,7 +62,7 @@ If it is stored elsewhere, set `firmware_dir` to that directory's absolute path.
 To extract the firmware, use a USB data cable and Android SDK Platform-Tools
 with `adb` on your `PATH`. [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)
 
-1. With the handheld powered off, remove the ROCKNIX SD card and boot Android.
+1. Boot Android.
    Enable **USB debugging** in developer options. Connect the handheld to
    your computer, unlock it, and tap **Allow** on the debugging prompt.
 2. Run `adb devices -l`. Check that the handheld appears with status
@@ -128,8 +134,7 @@ When `sha256sum` reports `OK`, [upload the files](#verify-and-upload-the-files).
 
 ## Verify and upload the files
 
-1. If the handheld is running Android, power it off and insert the ROCKNIX
-   SD card. Boot ROCKNIX and find the handheld's IP address on your network.
+1. Boot ROCKNIX and find the handheld's IP address on your network.
 2. Replace `ROCKNIX_IP` in the command below with that address. The command
    creates a temporary staging directory on ROCKNIX, uploads the four files,
    and opens a ROCKNIX shell in that directory. Leave `XXXXXX` as shown.
@@ -171,23 +176,8 @@ When `sha256sum` reports `OK`, [upload the files](#verify-and-upload-the-files).
 
 ## Verify touch after boot
 
-Reconnect from your computer with `ssh "$target"`. On ROCKNIX, check the
-kernel log, input device, and module parameters.
-
-```sh
-dmesg | grep -i jd9522ts
-grep -A5 'Jadard JD9522TS Touchscreen' /proc/bus/input/devices
-cat /sys/module/jd9522ts/parameters/load_ram /sys/module/jd9522ts/parameters/enable_input
-```
-
-Expect `JD9522TS RAM firmware ready` in the log,
-`Jadard JD9522TS Touchscreen` in the input list, and `Y` for both parameters.
-Tap the screen corners and drag in the ROCKNIX interface. For raw events,
-run `evtest` on the event handler shown for the touchscreen. Check that
-contacts move as expected and release. If touch fails, the controller
-repeatedly resets, or the touch interrupt count rises continuously while
-idle, [uninstall](#uninstall) if SSH works. Otherwise,
-[recover the SD card with a reader](#recover-with-an-sd-reader).
+All five [touchscreen hardware tests](TESTING.md) passed on the MQ66B
+with v0.1.0-rc2 and ROCKNIX nightly `20261230`.
 
 ## Uninstall
 
@@ -206,6 +196,21 @@ stage=$(ssh "$target" 'umask 077; mktemp -d /tmp/jd9522ts.XXXXXX') &&
 
 The installer restores the original DTB, removes the overlay files, and
 keeps the DTB backup. After successful uninstall, reboot ROCKNIX.
+
+## Update ROCKNIX
+
+The SM6115 updater replaces the patched DTB on the SD card with the stock
+DTB and invokes the internal bootloader updater, `updateabl`.
+[ROCKNIX SM6115 update script](https://github.com/ROCKNIX/distribution/blob/39580f60ab8815971d4cdc4d7b3c742fa5ab6cf7/projects/ROCKNIX/devices/SM6115/bootloader/update.sh)
+
+1. [Uninstall touch support](#uninstall) while still on the current nightly.
+   If you installed manually without the installer backup, first use your
+   manual rollback procedure to restore a verified stock DTB and remove or
+   move the manual overlay files out of the installer-managed paths.
+2. Update ROCKNIX and boot the new nightly. Confirm the nightly and build ID
+   match a pair in [the supported builds table](#check-the-target-and-prepare-an-sd-card).
+3. [Upload the v0.1.0-rc2 files](#verify-and-upload-the-files) and
+   [install the driver](#install-on-the-sd-card). After rebooting, [verify touch](#verify-touch-after-boot).
 
 ## Recover with an SD reader
 
@@ -312,7 +317,7 @@ for all steps.
 Continue in the same terminal at [Copy the firmware from Android](#copy-the-firmware-from-android).
 
 For developer tests and distribution image builds, see the
-[contributor guide](../CONTRIBUTING.md).
+[contributor guide](https://github.com/JerryK13/jd9522ts-linux/blob/main/CONTRIBUTING.md).
 
 ## Source and notices
 

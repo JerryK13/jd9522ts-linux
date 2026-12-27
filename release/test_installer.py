@@ -1,6 +1,7 @@
 """Exercise the installer with synthetic files and simulated device commands."""
 
 import hashlib
+from itertools import permutations
 import os
 from pathlib import Path
 import re
@@ -24,12 +25,24 @@ PAYLOAD = {
     MODULE: b"synthetic module\n",
     FIRMWARE: b"synthetic firmware\n",
 }
-OS_RELEASE = (
-    'OS_NAME="ROCKNIX"\n'
-    'OS_VERSION="20261225"\n'
-    'OS_BUILD="nightly"\n'
-    'BUILD_ID="ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81"\n'
-)
+SUPPORTED_BUILDS = {
+    "20261225": "ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81",
+    "20261226": "39580f60ab8815971d4cdc4d7b3c742fa5ab6cf7",
+    "20261227": "74962532e9c9a92e47e7fa1d27a01b6d2ec5bd3e",
+    "20261230": "434bb0281d03eecbca42fcb17e7d8da65f0d2fbe",
+}
+
+
+def os_release(date, build):
+    return (
+        'OS_NAME="ROCKNIX"\n'
+        f'OS_VERSION="{date}"\n'
+        'OS_BUILD="nightly"\n'
+        f'BUILD_ID="{build}"\n'
+    )
+
+
+OS_RELEASE = os_release("20261225", SUPPORTED_BUILDS["20261225"])
 
 DEVICE_COMMANDS = r"""
 import os
@@ -222,14 +235,22 @@ class InstallerTests(unittest.TestCase):
         for field, value in (
             ("OS_NAME", "another-system"),
             ("OS_BUILD", "stable"),
-            ("OS_VERSION", "20261226"),
+            ("OS_VERSION", "20261228"),
             ("BUILD_ID", "another-build"),
         ):
             with self.subTest(field=field):
                 self.os_release.write_text(re.sub(rf'{field}="[^"]*"', f'{field}="{value}"', OS_RELEASE))
-                self.assert_refused("install", "pinned ROCKNIX nightly")
+                self.assert_refused("install", "exact ROCKNIX nightly")
         self.os_release.write_text(OS_RELEASE + 'OS_BUILD="nightly"\n')
-        self.assert_refused("install", "pinned ROCKNIX nightly")
+        self.assert_refused("install", "exact ROCKNIX nightly")
+
+    def test_mismatched_nightly_dates_and_build_ids_are_rejected(self):
+        for date, build_date in permutations(SUPPORTED_BUILDS, 2):
+            build = SUPPORTED_BUILDS[build_date]
+            self.os_release.write_text(os_release(date, build))
+            for action in ("check", "install", "uninstall"):
+                with self.subTest(date=date, build=build, action=action):
+                    self.assert_refused(action, "exact ROCKNIX nightly")
 
     def test_wrong_model_kernel_and_vermagic_are_rejected(self):
         self.model.write_bytes(b"MANGMI Air X MQ66\0")
@@ -344,6 +365,16 @@ class InstallerTests(unittest.TestCase):
             self.assertFalse(path.exists(), path)
         self.assert_success("uninstall")
         self.assertEqual(self.mount_calls(), ["rw", "ro", "rw", "ro"])
+
+    def test_supported_nightly_round_trips(self):
+        for date, build in SUPPORTED_BUILDS.items():
+            with self.subTest(date=date):
+                self.os_release.write_text(os_release(date, build))
+                self.assert_success("check")
+                self.assert_success("install")
+                self.assertEqual(self.dtb.read_bytes(), PAYLOAD[DTB])
+                self.assert_success("uninstall")
+                self.assertEqual(self.dtb.read_bytes(), ORIGINAL)
 
     def test_failed_rename_leaves_verified_original_and_restores_read_only(self):
         completed = self.run_installer("install", TEST_FAIL_DTB_RENAME="1")

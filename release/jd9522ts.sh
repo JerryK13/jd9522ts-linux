@@ -13,7 +13,6 @@ sys_block=/sys/block
 
 kernel=7.3.5
 vermagic='7.3.5 SMP preempt mod_unload aarch64'
-build_id=ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81
 dtb_name=sm6115-mangmi-air-x-mq66b.dtb
 module_name=jd9522ts.ko
 firmware_name=Jadard_firmware.bin
@@ -110,11 +109,18 @@ mount_source() {
 check_target() {
     if ! {
         os_field_is OS_NAME ROCKNIX &&
-        os_field_is OS_BUILD nightly &&
-        os_field_is OS_VERSION 20261225 &&
-        os_field_is BUILD_ID "$build_id"
+        os_field_is OS_BUILD nightly && {
+            { os_field_is OS_VERSION 20261225 &&
+              os_field_is BUILD_ID ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81; } ||
+            { os_field_is OS_VERSION 20261226 &&
+              os_field_is BUILD_ID 39580f60ab8815971d4cdc4d7b3c742fa5ab6cf7; } ||
+            { os_field_is OS_VERSION 20261227 &&
+              os_field_is BUILD_ID 74962532e9c9a92e47e7fa1d27a01b6d2ec5bd3e; } ||
+            { os_field_is OS_VERSION 20261230 &&
+              os_field_is BUILD_ID 434bb0281d03eecbca42fcb17e7d8da65f0d2fbe; }
+        }
     }; then
-        fail "This installer requires the pinned ROCKNIX nightly 20261225 build."
+        fail "This installer requires an exact ROCKNIX nightly build for 20261225, 20261226, 20261227, or 20261230."
     fi
     [ "$(uname -r)" = "$kernel" ] && [ "$(uname -m)" = aarch64 ] ||
         fail "This installer requires the AArch64 ROCKNIX kernel $kernel."

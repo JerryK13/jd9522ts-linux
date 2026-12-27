@@ -1,4 +1,4 @@
-# Mangmi Air X MQ66B Touchscreen Driver
+# Mangmi Air X MQ66B touchscreen driver
 
 This driver enables the **Jadard JD9522TS touchscreen controller** in ROCKNIX
 on the Mangmi Air X **MQ66B**, the model with the **BM5460BB1 display panel**. A
@@ -8,29 +8,24 @@ without writing to controller flash.
 
 ## Choose an installation path
 
-Both paths require the SM6115 build of
-[ROCKNIX nightly 20261225](https://github.com/ROCKNIX/distribution-nightly/releases/tag/nightly-20261225)
-on an SD card. The release excludes `Jadard_firmware.bin`. Use a copy from the handheld's Android
-installation. The installer configures RAM firmware loading and touch input.
-There is no separate configuration download.
+Both paths require an SD card running one of the pinned ROCKNIX SM6115
+nightlies `20261225`, `20261226`, `20261227`, or `20261230`. Use
+`Jadard_firmware.bin` from the handheld's Android installation.
+The installer configures RAM firmware loading and touch input.
 [Requirements](release/README.md#check-the-target-and-prepare-an-sd-card)
 · [Firmware extraction](release/README.md#copy-the-firmware-from-android)
+· [ROCKNIX updates](release/README.md#update-rocknix)
 · [SD card recovery](release/README.md#recover-with-an-sd-reader)
 
-1. **Use the prebuilt release.** The driver package includes the module, DTB,
-   and installer. [v0.1.0-rc1 release](https://github.com/JerryK13/jd9522ts-linux/releases/tag/v0.1.0-rc1)
-   · [Install the prebuilt release](release/README.md#use-the-prebuilt-release)
+1. **Use the prebuilt release.** The v0.1.0-rc2 package includes the module,
+   DTB, and installer. [Install the prebuilt release](release/README.md#use-the-prebuilt-release)
 2. **Build from Git source.** Compile the module and DTB from the pinned
    sources, then use the same installation procedure. [Build from Git source](release/README.md#build-from-git-source)
 
 ## Test status
 
-A manual module load verified firmware startup, five simultaneous contacts
-with independent releases, and touch after resume. A subsequent cold boot
-verified automatic module loading and touch in the ROCKNIX interface. The
-installer passed offline tests. The full distribution image with the source
-patch and touch after resume on an automatic-load boot still need hardware
-verification.
+All five [touchscreen hardware tests](release/TESTING.md) passed on the MQ66B
+with v0.1.0-rc2 and ROCKNIX nightly `20261230`.
 
 ## Contribute
 
